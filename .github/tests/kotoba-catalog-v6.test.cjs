@@ -37,6 +37,8 @@ assert.equal(byJP('8','辱める')[0].cn,'侮辱；玷污');
 assert.equal(byJP('8','ウナギ')[0].pos,'名');
 assert.equal(byJP('9','アニメーション')[0].cn,'动画，动画片');
 assert.equal(byJP('9','白雪姫')[0].cn,'白雪公主');
+assert.equal(byJP('9','掻き立てる')[0].kana,'かきたてる');
+assert.equal(byJP('9','掻き立てる')[0].cn,'挑动，挑起');
 assert.equal(byJP('9','取り掛かる')[0].cn,'着手');
 assert.equal(byJP('9','咎める')[0].cn,'责备');
 assert.equal(byJP('9','キャラクターグッズ')[0].cn,'卡通商品');
