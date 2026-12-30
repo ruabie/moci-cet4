@@ -156,7 +156,7 @@ assert.equal(c9.get('Jポップ').cn,'日本流行音乐');
 assert.equal(c9.get('咎める').kana,'とがめる');
 assert.equal(c10.get('ひとこま').cn,'一个片段');
 assert.equal(c10.get('真剣').cn,'认真');
-assert.equal(c10.get('真剣').pos,'词性 · ナ形容词');
+assert.equal(c10.get('真剣').pos,'词性 · な形容词');
 assert.equal(c3.get('立春').cn,'立春');
 assert.ok(c13.size>=110&&c14.size>=35&&c15.size>=70&&c16.size>=125,'Lesson corpus unexpectedly small');
 assert.equal(c13.get('メニュー').cn,'菜单','Previous approximate gloss must be replaced by new photo');
