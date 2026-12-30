@@ -5,12 +5,12 @@ const vm=require('node:vm');
 const read=p=>fs.readFileSync(p,'utf8');
 const dataContext={window:{}};
 vm.createContext(dataContext);
-for(const p of ['kotoba/book-data.js','kotoba/vocab-03-page08.js','kotoba/vocab-04.js','kotoba/vocab-05.js','kotoba/vocab-06-07.js','kotoba/vocab-13.js','kotoba/vocab-14.js','kotoba/vocab-15.js','kotoba/vocab-16.js'])vm.runInContext(read(p),dataContext,{filename:p});
+for(const p of ['kotoba/book-data.js','kotoba/vocab-03-page08.js','kotoba/vocab-04.js','kotoba/vocab-05.js','kotoba/vocab-06-07.js','kotoba/vocab-08-09-10.js','kotoba/vocab-13.js','kotoba/vocab-14.js','kotoba/vocab-15.js','kotoba/vocab-16.js'])vm.runInContext(read(p),dataContext,{filename:p});
 const source=dataContext.window.KOTOBA_BOOK;
 const added=dataContext.window.KOTOBA_SUPPLEMENTS;
 assert.ok(Array.isArray(source.words)&&source.words.length>=250,'Original textbook corpus retained');
-assert.equal(added.length,667,'All supplementary entries must be present including lessons 6/7');
-const lessonCounts={'3':18,'4':61,'5':92,'6':36,'7':88,'13':118,'14':37,'15':79,'16':138};
+assert.equal(added.length,816,'All supplementary entries must be present including lessons 8/9/10');
+const lessonCounts={'3':18,'4':61,'5':92,'6':36,'7':88,'8':59,'9':86,'3-10':4,'13':118,'14':37,'15':79,'16':138};
 for(const [lesson,count] of Object.entries(lessonCounts))assert.equal(added.filter(x=>x.lesson===lesson).length,count,'unexpected number of '+lesson+' entries');
 const printed=new Set();
 for(const w of added){
@@ -30,7 +30,19 @@ assert.equal(byJP('7','以心伝心')[0].cn,'心领神会，心意相通');
 assert.equal(byJP('7','栗餅')[0].cn,'板栗糯米饼');
 assert.equal(byJP('7','孝文化')[0].cn,'孝敬文化，孝文化');
 assert.equal(added.filter(x=>x.lesson==='7'&&x.page===20).length,4,'Lesson 8 words must not leak into lesson 7');
-assert.equal(byJP('7','雨傘').length,0,'Lesson 8 not included');
+assert.equal(byJP('7','雨傘').length,0,'Lesson 8 must not leak into lesson 7');
+assert.equal(byJP('8','雨傘')[0].kana,'あまがさ');
+assert.equal(byJP('8','仄か')[0].cn,'模糊，隐约');
+assert.equal(byJP('8','辱める')[0].cn,'侮辱；玷污');
+assert.equal(byJP('8','ウナギ')[0].pos,'名');
+assert.equal(byJP('9','アニメーション')[0].cn,'动画，动画片');
+assert.equal(byJP('9','白雪姫')[0].cn,'白雪公主');
+assert.equal(byJP('9','取り掛かる')[0].cn,'着手');
+assert.equal(byJP('9','咎める')[0].cn,'责备');
+assert.equal(byJP('9','キャラクターグッズ')[0].cn,'卡通商品');
+assert.equal(byJP('3-10','ひとこま')[0].cn,'一个片段');
+assert.equal(byJP('3-10','真剣')[0].cn,'认真');
+assert.ok(!byJP('9','ひとこま').length,'Lesson 10 must not leak into 9');
 assert.equal(byJP('13','メニュー')[0].cn,'菜单');
 assert.equal(byJP('13','鍵')[0].cn,'关键');
 assert.deepEqual(Array.from(byJP('13','上げる').map(x=>x.cn)),['举，抬','发出（声音）']);
@@ -51,7 +63,7 @@ const validVersion=ref=>{
   const v=ref.split('?v=')[1];
   return !!v&&v.split('.').every(part=>part.length>0&&[...part].every(ch=>ch>='0'&&ch<='9'));
 };
-for(const file of ['book-data.js','vocab-03-page08.js','vocab-04.js','vocab-05.js','vocab-06-07.js','vocab-13.js','vocab-14.js','vocab-15.js','vocab-16.js','extra-words.js','app.js','styles.css']){
+for(const file of ['book-data.js','vocab-03-page08.js','vocab-04.js','vocab-05.js','vocab-06-07.js','vocab-08-09-10.js','vocab-13.js','vocab-14.js','vocab-15.js','vocab-16.js','extra-words.js','app.js','styles.css']){
   assert.ok(assetRefs.some(ref=>ref.startsWith(file+'?v=')&&validVersion(ref)),
     'Missing versioned script or stylesheet '+file);
 }
@@ -108,11 +120,14 @@ const c4=course(el,'4');
 const c5=course(el,'5');
 const c6=course(el,'6');
 const c7=course(el,'7');
+const c8=course(el,'8');
+const c9=course(el,'9');
+const c10=course(el,'3-10');
 const c13=course(el,'13');
 const c14=course(el,'14');
 const c15=course(el,'15');
 const c16=course(el,'16');
-assert.ok(c4.size===61&&c5.size===92&&c6.size===36&&c7.size===88,'Lesson 4–7 photograph corpus incomplete');
+assert.ok(c4.size===61&&c5.size===92&&c6.size===36&&c7.size===88&&c8.size===59&&c9.size===86&&c10.size===4,'Lesson 4–10 photograph corpus incomplete');
 assert.equal(c4.get('異なる').cn,'不同，不一样');
 assert.equal(c4.get('物産').cn,'物产；特产');
 assert.equal(c4.get('海水浴').cn,'海水浴');
@@ -130,6 +145,18 @@ assert.equal(c7.get('あっという間').cn,'一瞬间');
 assert.equal(c7.get('帰省').cn,'回老家');
 assert.equal(c7.get('世代間').cn,'隔代');
 assert.equal(c7.get('孝文化').cn,'孝敬文化，孝文化');
+assert.equal(c8.get('雨傘').cn,'雨伞');
+assert.equal(c8.get('仄か').kana,'ほのか');
+assert.equal(c8.get('臨場感').cn,'临场感');
+assert.equal(c8.get('延長線').cn,'延长线');
+assert.equal(c9.get('熱中').cn,'热衷');
+assert.equal(c9.get('人一倍').cn,'比别人加倍（地）');
+assert.equal(c9.get('鉄腕アトム').cn,'铁臂阿童木');
+assert.equal(c9.get('Jポップ').cn,'日本流行音乐');
+assert.equal(c9.get('咎める').kana,'とがめる');
+assert.equal(c10.get('ひとこま').cn,'一个片段');
+assert.equal(c10.get('真剣').cn,'认真');
+assert.equal(c10.get('真剣').pos,'词性 · ナ形容词');
 assert.equal(c3.get('立春').cn,'立春');
 assert.ok(c13.size>=110&&c14.size>=35&&c15.size>=70&&c16.size>=125,'Lesson corpus unexpectedly small');
 assert.equal(c13.get('メニュー').cn,'菜单','Previous approximate gloss must be replaced by new photo');
@@ -142,5 +169,5 @@ assert.equal(c16.get('住民票').cn,'居民卡');
 const totalUnique=new Set([...source.words,...added].map(x=>x.jp));
 assert.equal(Number(el('totalWords').textContent),totalUnique.size,'Large library must dedupe words');
 console.log('Catalog V7 verified: original '+source.words.length+', photo records '+added.length+
- ', unique total '+totalUnique.size+', course cards '+[c4.size,c5.size,c6.size,c7.size,c13.size,c14.size,c15.size,c16.size].join('/')+
+ ', unique total '+totalUnique.size+', course cards '+[c4.size,c5.size,c6.size,c7.size,c8.size,c9.size,c10.size,c13.size,c14.size,c15.size,c16.size].join('/')+
  ', source Chinese gloss, POS study-only, cross-lesson meanings and prior words preserved.');
